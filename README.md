@@ -1,47 +1,72 @@
-# Wi-Fi Modes for Android
+# Wi-Fi Modes for Android · v1.3
 
-A native Android app that applies per-Wi-Fi preferences for Do Not Disturb (DND) and its optional Focus blocker.
+A native Android app that applies saved Do Not Disturb (DND) and optional app-blocking preferences when your phone joins a saved Wi-Fi network.
 
-## v1.2 changes
+## What's new in v1.3
 
-- Redesigned with a cleaner, more minimal interface: a current-network panel, a single automation control, compact Wi-Fi rules, a Focus section and small permission statuses.
-- The Focus setup flow now explains Android's **Restricted setting** protection and opens the app's App info page to help you allow it explicitly.
-- The Accessibility-service disclosure states what it checks and what it does not access.
+- Replaced the hand-built screen with Jetpack Compose and Material 3 components.
+- Uses Android 12+ dynamic system colors and responsive Material 3 cards, chips, switches and dialogs.
+- Added manual DND controls: Off, Priority, Alarms and Total silence.
+- Added an **Allow media sounds** switch for Priority-only DND (music, games and navigation).
+- Added the same media-audio choice to each saved Wi-Fi rule.
+- Kept Google Digital Wellbeing Focus Mode separate from Wi-Fi Modes' optional Accessibility-based app blocker.
+- Preserved existing saved network rules and selected apps. Old rules default to allowing media in Priority mode.
 
-## Features
+## Android support
 
-- Multiple saved Wi-Fi network rules.
-- DND actions: keep as-is, off, priority only, alarms only or total silence.
-- Optional app-blocking Focus Mode using Accessibility.
-- Foreground Wi-Fi monitor and reboot receiver.
-- Rules and selected apps stay on the phone. No root, overlay permission or factory reset.
+- Minimum Android: Android 12 (API 31).
+- Compile SDK: 34.
+- Target SDK: 32, retained for this personal sideload build to avoid introducing Android 13+ notification and foreground-service behavior changes unrelated to the requested features.
+- UI: Kotlin, Jetpack Compose, Material 3.
 
-**Focus Mode distinction:** Android does not provide third-party apps with a supported public API to switch Google's Digital Wellbeing Focus Mode. Wi-Fi Modes uses its own optional Accessibility-based blocker. It checks the foreground app's package name and sends selected apps back to Home while Focus is active. It does not read screen text or retrieve window content; an app may appear briefly before interception.
+## Do Not Disturb and media sounds
 
-## Android 13+ Accessibility restriction
+The main screen includes direct DND controls. The app needs **Do Not Disturb access** from Android Settings before it can change the system interruption filter.
 
-When an app is installed from an APK, Android may block its Accessibility service until you explicitly allow restricted settings. This is Android's security protection; Wi-Fi Modes cannot grant it silently.
+The **Allow media sounds** setting controls Android's Priority-mode media category. When enabled, media, game and voice-navigation sounds are included as allowed Priority interruptions; when disabled, that category is removed from the Priority policy. This setting does not mute media when DND is Off, and Total silence remains total silence. Android or an OEM may apply additional audio behavior.
 
-1. In the app, tap **Set up access** → **Open app info**.
-2. Tap the three-dot menu on the App info screen.
-3. Choose **Allow restricted settings** and confirm your phone lock.
-4. Return to **Settings → Accessibility → Downloaded apps → Wi-Fi Modes** and enable the service.
+Each saved Wi-Fi rule has its own media setting. When the rule applies a DND mode, Wi-Fi Modes updates the media category and then changes the interruption filter. Other existing Priority policy categories are preserved.
 
-Only approve this when you trust the app and understand its Accessibility function. Focus is optional; DND automation does not require Accessibility.
+## Wi-Fi rules
 
-## First-run setup
+- Save one rule per Wi-Fi SSID.
+- Per network choose: keep DND as-is, Off, Priority only, Alarms only or Total silence.
+- Per network choose whether the app's own Focus blocker should be left alone, switched off or switched on.
+- Per network choose whether media sounds may pass Priority-only DND.
+- A foreground service monitors network changes; reboot resume is attempted where Android/OEM settings permit.
+- When no SSID rule matches, the app leaves the current DND and Focus states unchanged.
+- Rules and selected app names stay on the phone. No account or Internet connection is required at runtime.
 
-- Grant **Do Not Disturb access** for automatic DND changes.
-- Grant **Precise Location** and turn on Location so Android can reveal the connected Wi-Fi SSID. Wi-Fi Modes does not collect or derive your physical location.
-- Enable Accessibility only when using the app's own Focus blocker.
-- On Xiaomi/POCO, allow Autostart and use **No restrictions** battery mode where available.
+## Focus Mode distinction
 
-When no network rule matches, current DND and Focus states are left unchanged.
+Android does not provide ordinary third-party apps with a supported public API to turn Google's Digital Wellbeing Focus Mode on or off. The **Open Android Digital Wellbeing** button opens that system app when it is installed. You turn Google's Focus Mode on or off there.
 
-## Build without a computer
+Wi-Fi Modes also has its own optional app blocker. When its Accessibility service is enabled, it checks the app package name in a window-change event. If a selected app opens while Wi-Fi Modes Focus is active, the service sends the phone Home. It does not retrieve screen content or text and does not use overlay permission. It is reactive rather than an OS-level lock: an app may flash briefly before the Accessibility event is delivered.
 
-GitHub Actions automatically builds a debug APK on each push to `main`. Open [Actions](https://github.com/liveshine/wifi-modes/actions), select the latest successful **Build Android APK** run, and download the **WiFiModes-debug-apk** artifact. Extract it on Android and install `app-debug.apk`. Artifacts are retained for 14 days.
+### Android's Restricted setting message
 
-The cloud workflow uses Java 17, Gradle 8.2.1, Android Gradle Plugin 8.2.2 and SDK 34. The APK is a debug sideload build, not a Play Store release.
+On Android 13 and newer, Android may block Accessibility for an app installed from an APK until you explicitly allow its restricted settings. This is a system security measure, not a missing permission in Wi-Fi Modes. The app cannot enable this protection itself.
 
-See the in-app help and project README for additional setup details.
+1. In Wi-Fi Modes, tap **Set up access** and choose **Open app info**.
+2. On the app info screen, tap the three-dot menu.
+3. Choose **Allow restricted settings** and confirm with your device PIN, pattern or biometrics.
+4. Return to **Settings → Accessibility → Downloaded apps → Wi-Fi Modes**.
+5. Enable the Wi-Fi Modes Accessibility service.
+
+Only allow restricted settings when you trust the app and understand what its Accessibility service does. You can leave app blocking unused; Wi-Fi-based DND automation does not require Accessibility.
+
+## Other access required
+
+- **Do Not Disturb access** lets the app change Android's interruption filter and Priority policy.
+- **Precise Location permission** and the phone's Location switch let Android reveal the connected Wi-Fi SSID. Wi-Fi Modes does not collect or derive your physical location.
+- **Accessibility service** is optional and only needed for Wi-Fi Modes' own app blocker.
+
+## Build the APK without a computer
+
+The repository includes a GitHub Actions workflow at `.github/workflows/android.yml`. It builds a debug APK on each push to `main` and can also be started manually from the **Actions** tab. Open the latest successful **Build Android APK** run, download **WiFiModes-debug-apk**, extract it on Android and install `app-debug.apk`. GitHub retains the artifact for 14 days.
+
+The cloud workflow uses Java 17, Gradle 8.2.1, Android Gradle Plugin 8.2.2, Kotlin 1.9.22 and Android SDK 34. This is a debug sideload APK, not a Play Store release.
+
+## POCO / Xiaomi notes
+
+For background Wi-Fi monitoring, allow Autostart and set battery usage to **No restrictions** where available. OEM battery management can otherwise stop monitoring. Test DND with one network rule before relying on it.
