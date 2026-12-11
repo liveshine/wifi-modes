@@ -46,10 +46,12 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p android-project
-          cat source/part*.b64 | base64 --decode | tar -xz -C android-project
+          cat source/v1.1/part*.b64 | base64 --decode | tar -xz -C android-project
           test -f android-project/settings.gradle
           test -f android-project/app/build.gradle
-          echo "Android source restored."
+          grep -q 'ACCESS_NOTIFICATION_POLICY' android-project/app/src/main/AndroidManifest.xml
+          grep -q 'FLAG_INCLUDE_LOCATION_INFO' android-project/app/src/main/java/com/example/wifimodes/MainActivity.java
+          echo "Wi-Fi Modes v1.1 source restored."
 
       - name: Build debug APK
         run: gradle --no-daemon --stacktrace -p android-project :app:assembleDebug
