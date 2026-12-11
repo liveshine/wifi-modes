@@ -1,15 +1,33 @@
 # Wi-Fi Modes for Android
 
-A native Android app that applies per-Wi-Fi rules for Do Not Disturb and an optional app-blocking Focus Mode. The Android Studio project is in `source/WifiModes/` in the source archive `WifiModes-Android-Project-With-CI.zip`.
+Wi-Fi-triggered automation for Android. Create rules for saved Wi-Fi network names (SSIDs) and choose what happens to Do Not Disturb (DND) and the app's built-in Focus blocker when the phone joins that network.
 
-## Build on GitHub Actions
+## Features
 
-Every push to `main` builds a debug APK. Open **Actions → Build Android APK**, then download the `WiFiModes-debug-apk` artifact from the completed run. You can also start a build manually with **Run workflow**.
+- Multiple Wi-Fi network rules.
+- Apply or clear Android Do Not Disturb when a matching network connects.
+- Optional app-blocking Focus Mode powered by an Accessibility service.
+- Persistent foreground Wi-Fi monitor and reboot receiver.
+- No root, overlay permission, or factory reset required.
 
-## Device setup
+**Focus Mode note:** Android does not provide a supported public API for third-party apps to switch Google Digital Wellbeing Focus Mode. This app instead provides its own Accessibility-based blocker. It can redirect selected apps to Home; a brief app flash may occur before interception.
 
-Designed for Android 13 Go and similar Android versions. DND requires granting Do Not Disturb access. SSID matching requires Location permission and Location services enabled. The built-in Focus feature is a custom Accessibility-based app blocker, not Google's Digital Wellbeing Focus Mode. It requires explicitly enabling the app's Accessibility service and may allow a brief app flash before redirecting to Home.
+## Build the APK on GitHub (no computer needed)
 
-No root, overlay permission, or factory reset is required. Xiaomi/POCO battery management may require Autostart and No restrictions for reliable background monitoring.
+The repository includes a GitHub Actions workflow. A push to `main` starts a build automatically; you can also start one from the Actions tab.
 
-See `WifiModes-Android-Project-With-CI.zip` for the complete source project and detailed setup instructions.
+1. Open the **Actions** tab.
+2. Select **Build Android APK** and open its latest successful run.
+3. Download the **WiFiModes-debug-apk** artifact.
+4. Extract the downloaded artifact ZIP, then tap `app-debug.apk` on your Android phone to install it.
+
+The source archive is stored in `source/part*.b64`; the workflow restores it before compiling. The APK is a debug build for sideloading, not a Play Store release.
+
+## First-run setup
+
+- Grant **Do Not Disturb access** when prompted to allow DND automation.
+- Grant Location permission and enable Location services so Android can reveal the connected Wi-Fi SSID.
+- Enable the app's Accessibility service only if you want its Focus blocker.
+- On Xiaomi/POCO, allow Autostart and set battery use to No restrictions where available, to help the background monitor stay alive.
+
+The app is intended for Android 13 Go and similar devices. Actual background reliability depends on the device manufacturer's power-management settings.
