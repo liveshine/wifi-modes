@@ -1,6 +1,8 @@
 name: Build Android APK
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -52,6 +54,15 @@ jobs:
           grep -q "versionName '1.2'" android-project/app/build.gradle
           grep -q 'android:canRetrieveWindowContent="false"' android-project/app/src/main/res/xml/focus_accessibility_service.xml
           echo "Wi-Fi Modes v1.2 source restored and checked."
+
+      - name: Archive restored Android source for inspection
+        run: tar -czf wifi-modes-source.tar.gz -C android-project .
+      - name: Upload restored source
+        uses: actions/upload-artifact@v4
+        with:
+          name: WiFiModes-source-inspection
+          path: wifi-modes-source.tar.gz
+          retention-days: 2
 
       - name: Build debug APK
         run: gradle --no-daemon --stacktrace -p android-project :app:assembleDebug
