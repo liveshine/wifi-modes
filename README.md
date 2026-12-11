@@ -1,40 +1,47 @@
 # Wi-Fi Modes for Android
 
-Wi-Fi-triggered automation for Android. Create rules for saved Wi-Fi network names (SSIDs) and choose what happens to Do Not Disturb (DND) and the app's built-in Focus blocker when the phone joins that network.
+A native Android app that applies per-Wi-Fi preferences for Do Not Disturb (DND) and its optional Focus blocker.
 
-## Version 1.1 fixes
+## v1.2 changes
 
-- Declares Android's Do Not Disturb policy-access permission, so Wi-Fi Modes appears in Android's DND access list.
-- Reads Wi-Fi SSIDs through an Android 12+ location-aware network callback, avoiding the default SSID redaction.
-- Requests Coarse and Fine Location together and explains that **Precise** Location plus the device Location toggle are needed for SSID matching.
-- The Refresh button re-registers the Wi-Fi callback to read the currently connected network.
+- Redesigned with a cleaner, more minimal interface: a current-network panel, a single automation control, compact Wi-Fi rules, a Focus section and small permission statuses.
+- The Focus setup flow now explains Android's **Restricted setting** protection and opens the app's App info page to help you allow it explicitly.
+- The Accessibility-service disclosure states what it checks and what it does not access.
 
 ## Features
 
-- Multiple Wi-Fi network rules.
-- Apply or clear Android Do Not Disturb when a matching network connects.
-- Optional app-blocking Focus Mode powered by an Accessibility service.
-- Persistent foreground Wi-Fi monitor and reboot receiver.
-- No root, overlay permission, or factory reset required.
+- Multiple saved Wi-Fi network rules.
+- DND actions: keep as-is, off, priority only, alarms only or total silence.
+- Optional app-blocking Focus Mode using Accessibility.
+- Foreground Wi-Fi monitor and reboot receiver.
+- Rules and selected apps stay on the phone. No root, overlay permission or factory reset.
 
-**Focus Mode note:** Android does not provide a supported public API for third-party apps to switch Google Digital Wellbeing Focus Mode. This app instead provides its own Accessibility-based blocker. It can redirect selected apps to Home; a brief app flash may occur before interception.
+**Focus Mode distinction:** Android does not provide third-party apps with a supported public API to switch Google's Digital Wellbeing Focus Mode. Wi-Fi Modes uses its own optional Accessibility-based blocker. It checks the foreground app's package name and sends selected apps back to Home while Focus is active. It does not read screen text or retrieve window content; an app may appear briefly before interception.
 
-## Build the APK on GitHub (no computer needed)
+## Android 13+ Accessibility restriction
 
-A push to `main` starts a GitHub Actions build automatically. You can also start one from the Actions tab.
+When an app is installed from an APK, Android may block its Accessibility service until you explicitly allow restricted settings. This is Android's security protection; Wi-Fi Modes cannot grant it silently.
 
-1. Open the **Actions** tab.
-2. Select **Build Android APK** and open its latest successful run.
-3. Download the **WiFiModes-debug-apk** artifact.
-4. Extract the downloaded artifact ZIP, then tap `app-debug.apk` on your Android phone to install it.
+1. In the app, tap **Set up access** → **Open app info**.
+2. Tap the three-dot menu on the App info screen.
+3. Choose **Allow restricted settings** and confirm your phone lock.
+4. Return to **Settings → Accessibility → Downloaded apps → Wi-Fi Modes** and enable the service.
 
-The complete Android source is archived as base64 chunks in `source/v1.1/`; the workflow restores it before compiling. The APK is a debug build for sideloading, not a Play Store release.
+Only approve this when you trust the app and understand its Accessibility function. Focus is optional; DND automation does not require Accessibility.
 
 ## First-run setup
 
-- Grant **Do Not Disturb access** in Android's special access settings.
-- Grant **Precise Location** (not Approximate) and enable the phone's Location setting so Android can reveal the connected Wi-Fi SSID.
-- Enable the app's Accessibility service only if you want its Focus blocker.
-- On Xiaomi/POCO, allow Autostart and set battery use to No restrictions where available, to help the background monitor stay alive.
+- Grant **Do Not Disturb access** for automatic DND changes.
+- Grant **Precise Location** and turn on Location so Android can reveal the connected Wi-Fi SSID. Wi-Fi Modes does not collect or derive your physical location.
+- Enable Accessibility only when using the app's own Focus blocker.
+- On Xiaomi/POCO, allow Autostart and use **No restrictions** battery mode where available.
 
-The app is intended for Android 13 Go and similar devices. Actual background reliability depends on the device manufacturer's power-management settings.
+When no network rule matches, current DND and Focus states are left unchanged.
+
+## Build without a computer
+
+GitHub Actions automatically builds a debug APK on each push to `main`. Open [Actions](https://github.com/liveshine/wifi-modes/actions), select the latest successful **Build Android APK** run, and download the **WiFiModes-debug-apk** artifact. Extract it on Android and install `app-debug.apk`. Artifacts are retained for 14 days.
+
+The cloud workflow uses Java 17, Gradle 8.2.1, Android Gradle Plugin 8.2.2 and SDK 34. The APK is a debug sideload build, not a Play Store release.
+
+See the in-app help and project README for additional setup details.
