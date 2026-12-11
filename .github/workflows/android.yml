@@ -46,12 +46,15 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p android-project
-          cat source/v1.1/part*.b64 | base64 --decode | tar -xz --strip-components=1 -C android-project
+          cat source/v1.2/part*.b64 | base64 --decode | tar -xz -C android-project
           test -f android-project/settings.gradle
           test -f android-project/app/build.gradle
           grep -q 'ACCESS_NOTIFICATION_POLICY' android-project/app/src/main/AndroidManifest.xml
           grep -q 'FLAG_INCLUDE_LOCATION_INFO' android-project/app/src/main/java/com/example/wifimodes/MainActivity.java
-          echo "Wi-Fi Modes v1.1 source restored."
+          grep -q 'Allow restricted settings' android-project/app/src/main/java/com/example/wifimodes/MainActivity.java
+          grep -q "versionName '1.2'" android-project/app/build.gradle
+          grep -q 'android:canRetrieveWindowContent="false"' android-project/app/src/main/res/xml/focus_accessibility_service.xml
+          echo "Wi-Fi Modes v1.2 source restored and checked."
 
       - name: Build debug APK
         run: gradle --no-daemon --stacktrace -p android-project :app:assembleDebug
